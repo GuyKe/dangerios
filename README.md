@@ -12,20 +12,31 @@ metal into a dome-shaped helmet — then putting it on.
    Use *Project Validation* (fix all) to apply Quest-friendly settings (IL2CPP, ARM64, Vulkan/GLES3, min API 29).
 5. Import **XR Interaction Toolkit → Samples → Starter Assets** (provides the `XR Origin (XR Rig)` prefab and input actions).
 
-## Building the first scene
-1. New scene, drag in `XR Origin (XR Rig)`.
-2. Add a floor, a workbench cube, and some house furniture/walls.
-3. On the workbench: empty GameObject with **MeshFilter, MeshRenderer, MeshCollider, `MetalDome`** (give it a metal material). It generates its own flat sheet mesh.
-4. Hammer: handle + head primitives, add **Rigidbody**, **XRGrabInteractable**, a collider on the head, and the **`Hammer`** script (assign an AudioSource and clang clips).
-5. Optional: a world-space Canvas with a filled Image + **`ProgressDisplay`**.
-6. Helmet: after the dome completes, add **XRGrabInteractable + Rigidbody + `HelmetWearable`** to the dome object (assign `dome` and `head` = Main Camera) so the finished helmet can be picked up and worn.
-7. **File → Build and Run** with the Quest connected in developer mode.
+## Running the game
+The whole map is generated from code, so scene setup is minimal:
+1. New scene with an **XR Origin (XR Rig)** (from the XR Interaction Toolkit Starter Assets). Remove the default Directional Light.
+2. Press Play / Build and Run. `WorldBuilder` auto-creates the world on load.
+3. **Project Settings > Graphics > Always Included Shaders**: add `Universal Render Pipeline/Lit`, `Universal Render Pipeline/Unlit`, `Skybox/Procedural`, `Sprites/Default`
+   (materials are created at runtime, so device builds need these or you will see pink/black).
+4. The main camera must use **Clear Flags: Skybox**.
+
+## What is in the world
+- Liminal suburb: pale houses on rolling grass hills, white picket fences, a dirt path up the hill, a water tower on top, an empty road, hazy fog.
+- 5 enterable houses. Every floor has a **bed** and a **table with food and water**; two-storey houses have stairs.
+- **Day/night cycle** (10 min per day): sun, sky and fog change; lamps and window glow turn on at night.
+- **Needs**: food, water, energy. Look down to see them. Grab food/water and bring it to your mouth. Select a bed to sleep until morning (when tired or at night). At zero energy you collapse and wake up in the morning.
+- **Helmet workshop** in the big cream house: hammer the metal sheet on the workbench into a dome.
+
+## Tuning
+Day length: `DayNightCycle`. Decay rates: `PlayerNeeds`. House layout and colours: `WorldBuilder.Houses()`. Hill shape: `WorldBuilder.Raw()`.
+HUD text size: `PlayerNeeds.MakeText` (`characterSize`), adjust in the headset. Realtime sun shadows are off by default for Quest performance.
 
 ## Scripts (`Assets/Scripts`)
-- `MetalDome` – procedural sheet → dome deformation, progress tracking.
-- `Hammer` – hit detection from impact velocity, sound, haptics.
-- `HelmetWearable` – grab and wear the finished helmet.
-- `ProgressDisplay` – progress bar UI.
+- `World/WorldBuilder` - terrain, layout, fences, paths, tower, rig placement (auto-bootstraps).
+- `World/HouseBuilder`, `World/Props`, `World/MultiBatch`, `World/Mats` - procedural houses, furniture and materials.
+- `World/DayNightCycle` - sun, sky, fog, lamps.
+- `Survival/PlayerNeeds`, `Bed`, `Consumable`, `Pantry` - needs, sleeping, eating and drinking.
+- `MetalDome`, `Hammer` - metal forming. `HelmetWearable` and `ProgressDisplay` exist but are not wired into the generated workshop yet.
 
 ## Ideas for next
-Heat the metal in a forge first, hit-quality timing, house environment/story, multiple helmet designs, hand tracking.
+Forge heating, wearing the finished helmet, interior props, doors that open, audio ambience, hand tracking.

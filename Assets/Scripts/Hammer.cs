@@ -1,6 +1,6 @@
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
-using UnityEngine.XR.Interaction.Toolkit.Interactors;
+using UnityEngine.XR.Interaction.Toolkit.Inputs.Haptics;
 
 namespace Dangerios
 {
@@ -21,6 +21,13 @@ namespace Dangerios
 
         void Awake() => grab = GetComponent<XRGrabInteractable>();
 
+        /// <summary>For code-built hammers (see Props.Hammer).</summary>
+        public void Configure(AudioSource source, AudioClip[] clips)
+        {
+            audioSource = source;
+            clangs = clips;
+        }
+
         void OnCollisionEnter(Collision c)
         {
             if (Time.time - lastHitTime < hitCooldown) return;
@@ -39,8 +46,9 @@ namespace Dangerios
                 audioSource.PlayOneShot(clangs[Random.Range(0, clangs.Length)], Mathf.Clamp01(speed / 4f));
             }
 
-            if (grab.isSelected && grab.firstInteractorSelecting is XRBaseInputInteractor input)
-                input.SendHapticImpulse(Mathf.Clamp01(speed / 4f), 0.08f);
+            if (grab.isSelected)
+                (grab.firstInteractorSelecting as Component)?.GetComponentInParent<HapticImpulsePlayer>()
+                    ?.SendHapticImpulse(Mathf.Clamp01(speed / 4f), 0.08f);
         }
     }
 }
